@@ -1,0 +1,47 @@
+name: Deploy web 3D (Atividade 4) to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web_3d_a4/dist/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # The dataset is exported locally (needs the raw OpenFOAM cases); CI only checks and publishes it.
+      - name: Check prebuilt dataset
+        run: |
+          set -euo pipefail
+          for f in index.html js/main.js vendor/three.module.js data/scene.json data/room_grid.bin data/streamlines_room.bin data/streamlines_ducts.bin; do
+            test -s "web_3d_a4/dist/$f" || { echo "missing web_3d_a4/dist/$f"; exit 1; }
+          done
+          bytes=$(cat web_3d_a4/dist/data/* | wc -c)
+          echo "dataset bytes: $bytes"
+          test "$bytes" -le 4000000
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web_3d_a4/dist
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

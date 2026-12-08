@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atividade 4 — Apartamento, dutos HVAC e CFD OpenFOAM 3D</title>
+  <meta name="description" content="Visualização 3D interativa do apartamento da Atividade 4 (Sistemas Frigoríficos, UESC 2026.2): rede de dutos, equipamentos e resultados reais do OpenFOAM v2512.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/" } }
+  </script>
+</head>
+<body>
+  <div id="app" aria-label="Cena 3D do apartamento"></div>
+
+  <div id="loading" class="overlay" role="status">Carregando dados do OpenFOAM…</div>
+  <div id="fallback" class="overlay" hidden>
+    <div>
+      <h2>WebGL indisponível</h2>
+      <p>Este navegador ou dispositivo não oferece WebGL. Ative a aceleração de hardware ou abra a página em um navegador atualizado (Chrome, Firefox, Edge, Safari).</p>
+    </div>
+  </div>
+
+  <aside id="hud" aria-label="Painel de controle">
+    <header>
+      <h1>Climatização por dutos — Apartamento real</h1>
+      <p id="subtitle" class="muted"></p>
+      <button id="hud-toggle" class="ghost" aria-expanded="true" title="Recolher painel">⟨</button>
+    </header>
+
+    <section>
+      <h2>Câmera</h2>
+      <div class="btns" id="presets"></div>
+    </section>
+
+    <section>
+      <h2>Animação</h2>
+      <div class="row">
+        <button id="play" aria-pressed="true">⏸ Pausar</button>
+        <label class="grow">Velocidade <output id="speed-out">1,0×</output>
+          <input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"></label>
+      </div>
+      <p class="muted small" id="timescale"></p>
+    </section>
+
+    <section>
+      <h2>Planos de corte (Sala)</h2>
+      <label>Grandeza
+        <select id="slice-field">
+          <option value="T">Temperatura (°C)</option>
+          <option value="Umag">Velocidade (m/s)</option>
+          <option value="PMV">PMV (ISO 7730)</option>
+          <option value="PPD">PPD (%)</option>
+        </select>
+      </label>
+      <div class="slice"><label><input type="checkbox" id="sx-on"> X</label><input type="range" id="sx" step="0.01"><output id="sx-out"></output></div>
+      <div class="slice"><label><input type="checkbox" id="sy-on"> Y</label><input type="range" id="sy" step="0.01"><output id="sy-out"></output></div>
+      <div class="slice"><label><input type="checkbox" id="sz-on" checked> Z</label><input type="range" id="sz" step="0.01"><output id="sz-out"></output></div>
+      <div id="colorbar"><div class="bar"></div><div class="ticks"><span id="cb-lo"></span><span id="cb-title"></span><span id="cb-hi"></span></div></div>
+    </section>
+
+    <section>
+      <h2>Camadas</h2>
+      <div class="grid2" id="layers"></div>
+      <label>Forro / laje — opacidade <output id="roof-out">0%</output>
+        <input id="roof" type="range" min="0" max="100" step="5" value="0"></label>
+      <label>Colorir dutos por
+        <select id="duct-color"><option value="3">Velocidade |U| (m/s)</option><option value="4">Pressão estática p (Pa)</option></select>
+      </label>
+    </section>
+
+    <section>
+      <h2>KPIs (resultados reais)</h2>
+      <dl id="kpis"></dl>
+    </section>
+
+    <footer class="muted small" id="notes"></footer>
+  </aside>
+
+  <div id="tooltip" role="dialog" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

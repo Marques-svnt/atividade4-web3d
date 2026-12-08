@@ -1,0 +1,16 @@
+# Allow-list: this repository publishes ONLY the web 3D viewer of Atividade 4.
+# Everything else in the course folder stays local: raw OpenFOAM cases (openfoam_*/),
+# .venv, caches, ABNT norms and slides (copyrighted), reports and PDFs with personal data.
+/*
+!/.gitignore
+!/.github/
+!/web_3d_a4/
+
+# Inside web_3d_a4 keep source, tests and the compact prebuilt dataset (<= 4 MB).
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+openfoam_*/
+.venv/
